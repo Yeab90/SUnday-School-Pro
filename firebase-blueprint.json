@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "users": {
+      "title": "User",
+      "description": "User profile with role-based access control.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "teacher", "student", "parent"] },
+        "classId": { "type": "string", "description": "Assigned class for students/teachers" },
+        "children": { "type": "array", "items": { "type": "string" }, "description": "List of student UIDs for parents" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "points": { "type": "number" },
+        "badges": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "classes": {
+      "title": "Class",
+      "description": "Sunday School class definition.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "ageGroup": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "attendance": {
+      "title": "Attendance",
+      "description": "Weekly attendance record.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "students": { "type": "object", "description": "Map of studentId to boolean (present/absent)" },
+        "markedBy": { "type": "string" }
+      },
+      "required": ["classId", "date"]
+    },
+    "courses": {
+      "title": "Course",
+      "description": "Structured learning course.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "classId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "thumbnail": { "type": "string" }
+      },
+      "required": ["title", "classId", "teacherId"]
+    },
+    "lessons": {
+      "title": "Lesson",
+      "description": "Lesson materials and resources within a course.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "videoUrl": { "type": "string" },
+        "pdfUrl": { "type": "string" },
+        "bibleReferences": { "type": "array", "items": { "type": "string" } },
+        "memoryVerse": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "order": { "type": "number" }
+      },
+      "required": ["title", "courseId", "date"]
+    },
+    "assignments": {
+      "title": "Assignment",
+      "description": "Tasks assigned to students.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "points": { "type": "number" },
+        "teacherId": { "type": "string" }
+      },
+      "required": ["title", "courseId", "dueDate"]
+    },
+    "submissions": {
+      "title": "Submission",
+      "description": "Student assignment submissions.",
+      "type": "object",
+      "properties": {
+        "assignmentId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "content": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "grade": { "type": "number" },
+        "feedback": { "type": "string" },
+        "gradedBy": { "type": "string" }
+      },
+      "required": ["assignmentId", "studentId", "content"]
+    },
+    "quizzes": {
+      "title": "Quiz",
+      "description": "Assessments for students.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "points": { "type": "number" }
+      },
+      "required": ["title", "courseId"]
+    },
+    "questions": {
+      "title": "Question",
+      "description": "Quiz questions.",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string" },
+        "text": { "type": "string" },
+        "type": { "type": "string", "enum": ["multiple-choice", "true-false", "short-answer"] },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "correctAnswer": { "type": "string" }
+      },
+      "required": ["quizId", "text", "type", "correctAnswer"]
+    },
+    "quizAttempts": {
+      "title": "QuizAttempt",
+      "description": "Student quiz attempts.",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "score": { "type": "number" },
+        "answers": { "type": "object" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quizId", "studentId", "score"]
+    },
+    "announcements": {
+      "title": "Announcement",
+      "description": "School or class-wide announcements.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "targetClassId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "senderId"]
+    },
+    "donations": {
+      "title": "Donation",
+      "description": "Financial records for donations.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["paid", "pending"] },
+        "date": { "type": "string", "format": "date" },
+        "description": { "type": "string" },
+        "screenshotUrl": { "type": "string", "description": "URL to payment screenshot" }
+      },
+      "required": ["studentId", "amount", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "users", "description": "User profiles" },
+    "/classes/{classId}": { "schema": "classes", "description": "Class definitions" },
+    "/attendance/{attendanceId}": { "schema": "attendance", "description": "Attendance records" },
+    "/courses/{courseId}": { "schema": "courses", "description": "Learning courses" },
+    "/lessons/{lessonId}": { "schema": "lessons", "description": "Lesson materials" },
+    "/assignments/{assignmentId}": { "schema": "assignments", "description": "Assignments" },
+    "/submissions/{submissionId}": { "schema": "submissions", "description": "Assignment submissions" },
+    "/quizzes/{quizId}": { "schema": "quizzes", "description": "Quizzes" },
+    "/questions/{questionId}": { "schema": "questions", "description": "Quiz questions" },
+    "/quizAttempts/{attemptId}": { "schema": "quizAttempts", "description": "Quiz attempts" },
+    "/announcements/{announcementId}": { "schema": "announcements", "description": "Announcements" },
+    "/donations/{donationId}": { "schema": "donations", "description": "Financial records" }
+  }
+}
